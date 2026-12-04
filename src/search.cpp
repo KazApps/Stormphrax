@@ -822,6 +822,8 @@ namespace stormphrax::search {
             return true;
         }();
 
+        Score nmpFailedBy = 0;
+
         if (!kPvNode && !inCheck && !curr.excluded) {
             if (depth < kMaxDepth && parent->reduction >= 3 && parent->staticEval != kScoreNone
                 && curr.staticEval + parent->staticEval <= 0)
@@ -876,7 +878,7 @@ namespace stormphrax::search {
 
                 const auto R = 6 + depth / 5;
 
-                const auto score = [&] {
+                auto score = [&] {
                     const auto [newPos, guard] = thread.applyNullmove(pos, ply);
                     return -search(
                         thread,
@@ -902,8 +904,7 @@ namespace stormphrax::search {
 
                     thread.minNmpPly = ply + (depth - R) * 3 / 4;
 
-                    const auto verifScore =
-                        search(thread, pos, pv, depth - R, ply, moveStackIdx + 1, beta - 1, beta, true);
+                    score = search(thread, pos, pv, depth - R, ply, moveStackIdx + 1, beta - 1, beta, true);
 
                     thread.minNmpPly = 0;
 
@@ -911,10 +912,12 @@ namespace stormphrax::search {
                         return 0;
                     }
 
-                    if (verifScore >= beta) {
-                        return verifScore;
+                    if (score >= beta) {
+                        return score;
                     }
                 }
+
+                nmpFailedBy = beta - score;
             }
 
             const auto probcutBeta = beta + probcutMargin() - improving * probcutImprovingMargin();
@@ -1082,7 +1085,8 @@ namespace stormphrax::search {
                 if (depth >= 6 + curr.ttpv && ttEntry.depth >= depth - 5 && ttEntry.flag != TtFlag::kUpperBound
                     && !isDecisive(ttEntry.score))
                 {
-                    const auto sBetaMargin = sBetaBaseMargin() + sBetaPrevPvMargin() * (curr.ttpv && !kPvNode);
+                    const auto sBetaMargin =
+                        sBetaBaseMargin() + sBetaPrevPvMargin() * (curr.ttpv && !kPvNode) - nmpFailedBy / 64;
                     const auto sBeta = ttEntry.score - depth * sBetaMargin / 128;
 
                     const auto sDepth = (depth - 1) / 2;
