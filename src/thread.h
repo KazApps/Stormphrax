@@ -164,6 +164,7 @@ namespace stormphrax::search {
         HistoryTables history{};
 
         CorrectionHistoryTable* correctionHistory{};
+        NMPCorrectionHistoryTable* nmpCorrectionHistory{};
 
         Position rootPos{};
 

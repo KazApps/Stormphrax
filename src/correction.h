@@ -72,4 +72,44 @@ namespace stormphrax {
         std::array<SidedTables, Colors::kCount> m_tables{};
         std::array<Entry, kContEntries> m_cont{};
     };
+
+    class NMPCorrectionHistoryTable {
+    public:
+        void clear();
+
+        void update(
+            const Position& pos,
+            i32 depth,
+            Score searchScore,
+            Score staticEval
+        );
+
+        [[nodiscard]] i32 correction(const Position& pos) const;
+
+    private:
+        static constexpr usize kEntries = 16384;
+
+        static constexpr i32 kLimit = 1024;
+        static constexpr i32 kMaxBonus = kLimit / 4;
+
+        struct Entry {
+            std::atomic<i16> value{};
+
+            inline void update(i32 bonus) {
+                auto v = value.load(std::memory_order::relaxed);
+                v += bonus - v * std::abs(bonus) / kLimit;
+                value.store(v, std::memory_order::relaxed);
+            }
+
+            [[nodiscard]] inline operator i32() const {
+                return value.load(std::memory_order::relaxed);
+            }
+        };
+
+        struct SidedTables {
+            std::array<Entry, kEntries> pawn{};
+        };
+
+        std::array<SidedTables, Colors::kCount> m_tables{};
+    };
 } // namespace stormphrax

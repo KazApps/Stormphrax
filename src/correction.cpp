@@ -81,4 +81,34 @@ namespace stormphrax {
 
         return correction;
     }
+
+
+    void NMPCorrectionHistoryTable::clear() {
+        std::memset(&m_tables, 0, sizeof(m_tables));
+    }
+
+    void NMPCorrectionHistoryTable::update(
+        const Position& pos,
+        i32 depth,
+        Score searchScore,
+        Score staticEval
+    ) {
+        auto& tables = m_tables[pos.stm().idx()];
+
+        const auto bonus = std::clamp((searchScore - staticEval) * depth / 8, -kMaxBonus, kMaxBonus);
+
+        tables.pawn[pos.pawnKey() % kEntries].update(bonus);
+    }
+
+    i32 NMPCorrectionHistoryTable::correction(const Position& pos) const {
+        using namespace tunable;
+
+        const auto& tables = m_tables[pos.stm().idx()];
+
+        i32 correction{};
+
+        correction += pawnNMPCorrhistWeight() * tables.pawn[pos.pawnKey() % kEntries];
+
+        return correction;
+    }
 } // namespace stormphrax

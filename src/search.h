@@ -173,6 +173,7 @@ namespace stormphrax::search {
         SetupInfo m_setupInfo{};
 
         numa::NumaUniqueAllocation<CorrectionHistoryTable> m_corrhists{};
+        numa::NumaUniqueAllocation<NMPCorrectionHistoryTable> m_nmpCorrhists{};
 
         void populateDefaultRootMoves(const Position& pos);
         void rankTbMoves(const Position& pos, std::span<const u64> keys);
