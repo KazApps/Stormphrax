@@ -1086,7 +1086,7 @@ namespace stormphrax::search {
                     && !isDecisive(ttEntry.score))
                 {
                     const auto sBetaMargin = sBetaBaseMargin() + sBetaPrevPvMargin() * (curr.ttpv && !kPvNode)
-                                           - std::min(nmpFailedBy, 512) / 32;
+                                           - std::min(nmpFailedBy, 512) / 64;
                     const auto sBeta = ttEntry.score - depth * sBetaMargin / 128;
 
                     const auto sDepth = (depth - 1) / 2;
