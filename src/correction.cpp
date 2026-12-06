@@ -109,6 +109,6 @@ namespace stormphrax {
 
         correction += pawnNMPCorrhistWeight() * tables.pawn[pos.pawnKey() % kEntries];
 
-        return correction;
+        return correction > 0 ? correction * NMPCorrhistPositiveWeight() : correction * NMPCorrhistNegativeWeight();
     }
 } // namespace stormphrax

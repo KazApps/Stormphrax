@@ -872,7 +872,7 @@ namespace stormphrax::search {
             };
 
             const auto nmpPred =
-                curr.staticEval + thread.nmpCorrectionHistory->correction(pos) / 2048 - nmpBetaMargin();
+                curr.staticEval + thread.nmpCorrectionHistory->correction(pos) / 2097152 - nmpBetaMargin();
 
             if (depth >= 4 && ply >= thread.minNmpPly && nmpPred >= beta && !parent->move.isNull()
                 && !(ttEntry.flag == TtFlag::kUpperBound && ttEntry.score < beta)
