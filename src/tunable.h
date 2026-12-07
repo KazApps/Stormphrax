@@ -178,10 +178,10 @@ namespace stormphrax::tunable {
     SP_TUNABLE_PARAM(contCorrhist1Weight, 152, 32, 384, 18)
     SP_TUNABLE_PARAM(contCorrhist2Weight, 214, 32, 384, 18)
 
-    SP_TUNABLE_PARAM(pawnNMPCorrhistWeight, 144, 32, 384, 18)
+    SP_TUNABLE_PARAM(pawnNMPCorrhistWeight, 128, 32, 384, 18)
 
-    SP_TUNABLE_PARAM(NMPCorrhistPositiveWeight, 640, 0, 2048, 32)
-    SP_TUNABLE_PARAM(NMPCorrhistNegativeWeight, 384, 0, 2048, 32)
+    SP_TUNABLE_PARAM(NMPCorrhistPositiveWeight, 576, 0, 2048, 32)
+    SP_TUNABLE_PARAM(NMPCorrhistNegativeWeight, 352, 0, 2048, 32)
 
     SP_TUNABLE_PARAM(initialAspWindow, 7, 1, 50, 2)
     SP_TUNABLE_PARAM(aspSqScoreScale, 65, 0, 1024, 30)
