@@ -72,11 +72,11 @@ namespace stormphrax::search {
 
         for (i32 numaNode = 0; numaNode < numa::nodeCount(); ++numaNode) {
             m_corrhists.get(numaNode)->clear();
-            m_nmpCorrhists.get(numaNode)->clear();
         }
 
         for (auto& thread : m_threadData) {
             thread->history.clear();
+            thread->nmpCorrectionHistory.clear();
         }
     }
 
@@ -206,7 +206,6 @@ namespace stormphrax::search {
         thread->numaId = numaId;
         thread->nnueState.setNetwork(eval::getNetwork(numaId));
         thread->correctionHistory = m_corrhists.get(numaId);
-        thread->nmpCorrectionHistory = m_nmpCorrhists.get(numaId);
 
         return *thread;
     }
@@ -382,7 +381,6 @@ namespace stormphrax::search {
 
         thread.nnueState.setNetwork(eval::getNetwork(threadId));
         thread.correctionHistory = m_corrhists.get(threadId);
-        thread.nmpCorrectionHistory = m_nmpCorrhists.get(threadId);
 
         m_initBarrier.arriveAndWait();
 
@@ -872,7 +870,7 @@ namespace stormphrax::search {
             };
 
             const auto nmpPred =
-                curr.staticEval + thread.nmpCorrectionHistory->correction(pos) / 2097152 - nmpBetaMargin();
+                curr.staticEval + thread.nmpCorrectionHistory.correction(pos) / 2097152 - nmpBetaMargin();
 
             if (depth >= 4 && ply >= thread.minNmpPly && nmpPred >= beta && !parent->move.isNull()
                 && !(ttEntry.flag == TtFlag::kUpperBound && ttEntry.score < beta)
@@ -902,7 +900,7 @@ namespace stormphrax::search {
                 }
 
                 if (score < beta || score > nmpPred) {
-                    thread.nmpCorrectionHistory->update(pos, std::max(depth - R, 1), score, nmpPred);
+                    thread.nmpCorrectionHistory.update(pos, std::max(depth - R, 1), score, nmpPred);
                 }
 
                 if (score >= beta) {
