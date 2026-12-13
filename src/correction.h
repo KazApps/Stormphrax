@@ -23,6 +23,7 @@
 #include <atomic>
 
 #include "core.h"
+#include "eval/nnue/output.h"
 #include "position.h"
 #include "util/multi_array.h"
 
@@ -42,6 +43,8 @@ namespace stormphrax {
         [[nodiscard]] i32 correction(const Position& pos, std::span<const u64> keyHistory) const;
 
     private:
+        using ContBucket = eval::nnue::output::MaterialCount<8>;
+
         static constexpr usize kEntries = 16384;
         static constexpr usize kContEntries = 32768;
 
@@ -70,6 +73,6 @@ namespace stormphrax {
         };
 
         std::array<SidedTables, Colors::kCount> m_tables{};
-        std::array<Entry, kContEntries> m_cont{};
+        util::MultiArray<Entry, ContBucket::kBucketCount, kContEntries> m_cont{};
     };
 } // namespace stormphrax

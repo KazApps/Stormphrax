@@ -42,7 +42,8 @@ namespace stormphrax {
 
         const auto updateCont = [&](const u64 offset) {
             if (keyHistory.size() >= offset) {
-                m_cont[(pos.key() ^ keyHistory[keyHistory.size() - offset]) % kContEntries].update(bonus);
+                m_cont[ContBucket::getBucket(pos)][(pos.key() ^ keyHistory[keyHistory.size() - offset]) % kContEntries]
+                    .update(bonus);
             }
         };
 
@@ -63,7 +64,9 @@ namespace stormphrax {
 
         const auto contAdjustment = [&](const u64 offset, i32 weight) {
             if (keyHistory.size() >= offset) {
-                return weight * m_cont[(pos.key() ^ keyHistory[keyHistory.size() - offset]) % kContEntries];
+                return weight
+                     * m_cont[ContBucket::getBucket(pos)]
+                             [(pos.key() ^ keyHistory[keyHistory.size() - offset]) % kContEntries];
             } else {
                 return 0;
             }
