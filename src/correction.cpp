@@ -38,7 +38,8 @@ namespace stormphrax {
     ) {
         auto& tables = m_tables[pos.stm().idx()];
 
-        const auto bonus = std::clamp((searchScore - staticEval) * depth / 8, -kMaxBonus, kMaxBonus);
+        const auto bonus =
+            std::clamp((searchScore - staticEval) * depth * 2 / pos.bbs().occ().popcount(), -kMaxBonus, kMaxBonus);
 
         const auto updateCont = [&](const u64 offset) {
             if (keyHistory.size() >= offset) {
