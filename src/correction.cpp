@@ -36,7 +36,8 @@ namespace stormphrax {
         Score searchScore,
         Score staticEval
     ) {
-        auto& tables = m_tables[pos.stm().idx()];
+        auto& tables =
+            m_tables[pos.stm().idx()][pos.bbs().queens(pos.stm()).empty()][pos.bbs().queens(pos.stm().flip()).empty()];
 
         const auto bonus = std::clamp((searchScore - staticEval) * depth / 8, -kMaxBonus, kMaxBonus);
 
@@ -59,7 +60,7 @@ namespace stormphrax {
     i32 CorrectionHistoryTable::correction(const Position& pos, std::span<const u64> keyHistory) const {
         using namespace tunable;
 
-        const auto& tables = m_tables[pos.stm().idx()];
+        const auto& tables = m_tables[pos.stm().idx()][pos.bbs().queens(pos.stm()).empty()][pos.bbs().queens(pos.stm().flip()).empty()];
 
         const auto contAdjustment = [&](const u64 offset, i32 weight) {
             if (keyHistory.size() >= offset) {

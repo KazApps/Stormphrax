@@ -69,7 +69,7 @@ namespace stormphrax {
             std::array<Entry, kEntries> major{};
         };
 
-        std::array<SidedTables, Colors::kCount> m_tables{};
+        util::MultiArray<SidedTables, Colors::kCount, 2, 2> m_tables{};
         std::array<Entry, kContEntries> m_cont{};
     };
 } // namespace stormphrax
