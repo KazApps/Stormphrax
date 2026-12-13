@@ -53,7 +53,6 @@ namespace stormphrax {
 
         updateCont(1);
         updateCont(2);
-        updateCont(4);
     }
 
     i32 CorrectionHistoryTable::correction(const Position& pos, std::span<const u64> keyHistory) const {
