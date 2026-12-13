@@ -27,6 +27,7 @@ namespace stormphrax {
     void CorrectionHistoryTable::clear() {
         std::memset(&m_tables, 0, sizeof(m_tables));
         std::memset(&m_cont, 0, sizeof(m_cont));
+        std::memset(&m_pawnCont, 0, sizeof(m_pawnCont));
     }
 
     void CorrectionHistoryTable::update(
@@ -98,7 +99,7 @@ namespace stormphrax {
         correction += contAdjustment(1, contCorrhist1Weight());
         correction += contAdjustment(2, contCorrhist2Weight());
 
-        correction += pawnContAdjustment(4, pawnContCorrhist4Weight());
+        correction += pawnContAdjustment(2, pawnContCorrhist2Weight());
 
         return correction;
     }
