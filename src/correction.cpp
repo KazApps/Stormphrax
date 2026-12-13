@@ -32,13 +32,13 @@ namespace stormphrax {
     void CorrectionHistoryTable::update(
         const Position& pos,
         std::span<const u64> keyHistory,
-        i32 depth,
         Score searchScore,
-        Score staticEval
+        Score staticEval,
+        i32 scale
     ) {
         auto& tables = m_tables[pos.stm().idx()];
 
-        const auto bonus = std::clamp((searchScore - staticEval) * depth / 8, -kMaxBonus, kMaxBonus);
+        const auto bonus = std::clamp((searchScore - staticEval) * scale / 128, -kMaxBonus, kMaxBonus);
 
         const auto updateCont = [&](const u64 offset) {
             if (keyHistory.size() >= offset) {

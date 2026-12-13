@@ -34,9 +34,9 @@ namespace stormphrax {
         void update(
             const Position& pos,
             std::span<const u64> keyHistory,
-            i32 depth,
             Score searchScore,
-            Score staticEval
+            Score staticEval,
+            i32 scale
         );
 
         [[nodiscard]] i32 correction(const Position& pos, std::span<const u64> keyHistory) const;
