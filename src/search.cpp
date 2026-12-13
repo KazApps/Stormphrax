@@ -1444,7 +1444,8 @@ namespace stormphrax::search {
                     || (ttFlag == TtFlag::kUpperBound && bestScore < curr.staticEval) //
                     || (ttFlag == TtFlag::kLowerBound && bestScore > curr.staticEval)))
             {
-                thread.correctionHistory->update(pos, thread.keyHistory, depth, bestScore, curr.staticEval);
+                thread.correctionHistory
+                    ->update(pos, thread.keyHistory, depth + (ttFlag == TtFlag::kExact), bestScore, curr.staticEval);
             }
 
             if (!kRootNode || thread.pvIdx == 0) {
