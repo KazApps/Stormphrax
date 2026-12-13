@@ -107,7 +107,7 @@ namespace stormphrax::search {
     template <bool kUpdateNnue>
     class ThreadPosGuard {
     public:
-        explicit ThreadPosGuard(std::vector<u64>& keyHistory, eval::NnueState& nnueState) :
+        explicit ThreadPosGuard(std::vector<Keys>& keyHistory, eval::NnueState& nnueState) :
                 m_keyHistory{keyHistory}, m_nnueState{nnueState} {}
 
         ThreadPosGuard(const ThreadPosGuard&) = delete;
@@ -122,7 +122,7 @@ namespace stormphrax::search {
         }
 
     private:
-        std::vector<u64>& m_keyHistory;
+        std::vector<Keys>& m_keyHistory;
         eval::NnueState& m_nnueState;
     };
 
@@ -167,7 +167,7 @@ namespace stormphrax::search {
 
         Position rootPos{};
 
-        std::vector<u64> keyHistory{};
+        std::vector<Keys> keyHistory{};
 
         [[nodiscard]] inline bool isMainThread() const {
             return id == 0;

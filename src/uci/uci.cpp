@@ -141,7 +141,7 @@ namespace stormphrax {
 
             search::Searcher m_searcher{};
 
-            std::vector<u64> m_keyHistory{};
+            std::vector<Keys> m_keyHistory{};
             Position m_pos{Position::startpos()};
         };
 
@@ -948,7 +948,7 @@ namespace stormphrax {
         }
 
         void UciHandler::applyMove(Move move) {
-            m_keyHistory.push_back(m_pos.key());
+            m_keyHistory.push_back(m_pos.keys());
             m_pos = m_pos.applyMove(move);
 
             // keep a few prior keys around for contcorr purposes

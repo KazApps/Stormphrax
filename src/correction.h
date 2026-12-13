@@ -33,13 +33,13 @@ namespace stormphrax {
 
         void update(
             const Position& pos,
-            std::span<const u64> keyHistory,
+            std::span<const Keys> keyHistory,
             i32 depth,
             Score searchScore,
             Score staticEval
         );
 
-        [[nodiscard]] i32 correction(const Position& pos, std::span<const u64> keyHistory) const;
+        [[nodiscard]] i32 correction(const Position& pos, std::span<const Keys> keyHistory) const;
 
     private:
         static constexpr usize kEntries = 16384;
@@ -71,5 +71,6 @@ namespace stormphrax {
 
         std::array<SidedTables, Colors::kCount> m_tables{};
         std::array<Entry, kContEntries> m_cont{};
+        std::array<Entry, kContEntries> m_pawnCont{};
     };
 } // namespace stormphrax

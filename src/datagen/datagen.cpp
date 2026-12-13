@@ -166,7 +166,7 @@ namespace stormphrax::datagen {
                     const auto idx = rng.nextU32(moves.size());
                     const auto [move, _score] = moves[idx];
 
-                    thread.keyHistory.push_back(pos.key());
+                    thread.keyHistory.push_back(pos.keys());
                     pos = pos.applyMove(move);
                 }
 
@@ -255,7 +255,7 @@ namespace stormphrax::datagen {
                     const bool filtered = pos.isCheck() || pos.isNoisy(move);
 
                     eval::UpdateContext ctx{};
-                    thread.keyHistory.push_back(pos.key());
+                    thread.keyHistory.push_back(pos.keys());
                     pos = pos.applyMove(move, eval::BoardObserver{ctx});
                     thread.nnueState.applyImmediately(ctx, pos);
 

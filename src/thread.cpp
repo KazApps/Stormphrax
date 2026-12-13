@@ -34,7 +34,7 @@ namespace stormphrax::search {
 
         conthist[ply] = &history.contTable(Pieces::kWhitePawn, Squares::kA1);
 
-        keyHistory.push_back(pos.key());
+        keyHistory.push_back(pos.keys());
 
         return std::pair<Position, ThreadPosGuard<false>>{
             std::piecewise_construct,
@@ -57,7 +57,7 @@ namespace stormphrax::search {
 
         conthist[ply] = &history.contTable(moving, move.toSq());
 
-        keyHistory.push_back(pos.key());
+        keyHistory.push_back(pos.keys());
 
         return std::pair<Position, ThreadPosGuard<true>>{
             std::piecewise_construct,

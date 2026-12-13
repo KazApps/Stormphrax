@@ -54,7 +54,7 @@ namespace stormphrax::search {
         Position rootPos{};
 
         usize keyHistorySize{};
-        std::span<const u64> keyHistory{};
+        std::span<const Keys> keyHistory{};
     };
 
     class Searcher {
@@ -80,7 +80,7 @@ namespace stormphrax::search {
 
         void startSearch(
             const Position& pos,
-            std::span<const u64> keyHistory,
+            std::span<const Keys> keyHistory,
             util::Instant startTime,
             std::span<Move> moves,
             bool infinite
@@ -175,7 +175,7 @@ namespace stormphrax::search {
         numa::NumaUniqueAllocation<CorrectionHistoryTable> m_corrhists{};
 
         void populateDefaultRootMoves(const Position& pos);
-        void rankTbMoves(const Position& pos, std::span<const u64> keys);
+        void rankTbMoves(const Position& pos, std::span<const Keys> keys);
 
         void stopThreads();
 

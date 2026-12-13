@@ -416,6 +416,10 @@ namespace stormphrax {
             return m_fullmove;
         }
 
+        [[nodiscard]] inline Keys keys() const {
+            return m_keys;
+        }
+
         [[nodiscard]] inline u64 key() const {
             return m_keys.all;
         }
@@ -491,10 +495,10 @@ namespace stormphrax {
             return m_threats;
         }
 
-        [[nodiscard]] bool hasUpcomingRepetition(i32 ply, std::span<const u64> keys) const;
-        [[nodiscard]] bool isDrawnByRepetition(i32 ply, std::span<const u64> keys) const;
+        [[nodiscard]] bool hasUpcomingRepetition(i32 ply, std::span<const Keys> keys) const;
+        [[nodiscard]] bool isDrawnByRepetition(i32 ply, std::span<const Keys> keys) const;
 
-        [[nodiscard]] bool isDrawn(i32 ply, std::span<const u64> keys) const;
+        [[nodiscard]] bool isDrawn(i32 ply, std::span<const Keys> keys) const;
 
         [[nodiscard]] Piece captureTarget(Move move) const;
         [[nodiscard]] bool isNoisy(Move move) const;

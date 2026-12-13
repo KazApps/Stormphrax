@@ -85,7 +85,7 @@ namespace stormphrax::search {
 
     void Searcher::startSearch(
         const Position& pos,
-        std::span<const u64> keyHistory,
+        std::span<const Keys> keyHistory,
         Instant startTime,
         std::span<Move> moves,
         bool infinite
@@ -309,7 +309,7 @@ namespace stormphrax::search {
         m_rootMoveCount = m_rootMoves.size();
     }
 
-    void Searcher::rankTbMoves(const Position& pos, std::span<const u64> keys) {
+    void Searcher::rankTbMoves(const Position& pos, std::span<const Keys> keys) {
         if (!g_opts.syzygyEnabled
             || pos.occ().popcount() > std::min(g_opts.syzygyProbeLimit, static_cast<i32>(TB_LARGEST)))
         {

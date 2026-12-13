@@ -31,7 +31,7 @@ namespace stormphrax {
 
     void CorrectionHistoryTable::update(
         const Position& pos,
-        std::span<const u64> keyHistory,
+        std::span<const Keys> keyHistory,
         i32 depth,
         Score searchScore,
         Score staticEval
@@ -42,7 +42,15 @@ namespace stormphrax {
 
         const auto updateCont = [&](const u64 offset) {
             if (keyHistory.size() >= offset) {
-                m_cont[(pos.key() ^ keyHistory[keyHistory.size() - offset]) % kContEntries].update(bonus);
+                m_cont[(pos.key() ^ keyHistory[keyHistory.size() - offset].all) % kContEntries].update(bonus);
+            }
+        };
+
+        const auto updatePawnCont = [&](const u64 offset) {
+            if (keyHistory.size() >= offset) {
+                if (const auto key = pos.pawnKey() ^ keyHistory[keyHistory.size() - offset].pawns) {
+                    m_pawnCont[key % kContEntries].update(bonus);
+                }
             }
         };
 
@@ -54,16 +62,27 @@ namespace stormphrax {
         updateCont(1);
         updateCont(2);
         updateCont(4);
+
+        updatePawnCont(1);
     }
 
-    i32 CorrectionHistoryTable::correction(const Position& pos, std::span<const u64> keyHistory) const {
+    i32 CorrectionHistoryTable::correction(const Position& pos, std::span<const Keys> keyHistory) const {
         using namespace tunable;
 
         const auto& tables = m_tables[pos.stm().idx()];
 
         const auto contAdjustment = [&](const u64 offset, i32 weight) {
             if (keyHistory.size() >= offset) {
-                return weight * m_cont[(pos.key() ^ keyHistory[keyHistory.size() - offset]) % kContEntries];
+                return weight * m_cont[(pos.key() ^ keyHistory[keyHistory.size() - offset].all) % kContEntries];
+            } else {
+                return 0;
+            }
+        };
+
+        const auto pawnContAdjustment = [&](const u64 offset, i32 weight) {
+            if (keyHistory.size() >= offset) {
+                const auto key = pos.pawnKey() ^ keyHistory[keyHistory.size() - offset].pawns;
+                return key ? weight * m_pawnCont[key % kContEntries] : 0;
             } else {
                 return 0;
             }
@@ -78,6 +97,8 @@ namespace stormphrax {
 
         correction += contAdjustment(1, contCorrhist1Weight());
         correction += contAdjustment(2, contCorrhist2Weight());
+
+        correction += pawnContAdjustment(1, pawnContCorrhist1Weight());
 
         return correction;
     }

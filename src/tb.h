@@ -36,7 +36,7 @@ namespace stormphrax::tb {
     // [wdl, dtz succeeded]
     std::pair<search::GameResult, bool> probeRoot(
         const Position& pos,
-        std::span<const u64> keys,
+        std::span<const Keys> keys,
         std::span<search::RootMove> rootMoves = {}
     );
 
