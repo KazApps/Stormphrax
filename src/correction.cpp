@@ -98,7 +98,7 @@ namespace stormphrax {
         correction += contAdjustment(1, contCorrhist1Weight());
         correction += contAdjustment(2, contCorrhist2Weight());
 
-        correction += pawnContAdjustment(1, pawnContCorrhist1Weight());
+        correction += pawnContAdjustment(4, pawnContCorrhist4Weight());
 
         return correction;
     }
