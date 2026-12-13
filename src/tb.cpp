@@ -28,13 +28,13 @@ namespace stormphrax::tb {
     namespace {
         bool s_initialized{false};
 
-        [[nodiscard]] bool hasRepeated(const Position& pos, std::span<const u64> keys) {
+        [[nodiscard]] bool hasRepeated(const Position& pos, std::span<const Keys> keys) {
             std::unordered_set<u64> keySet{};
             keySet.reserve(keys.size() + 1);
             keySet.insert(pos.key());
 
             for (i32 i = static_cast<i32>(keys.size()) - 1; i >= 0; --i) {
-                const auto key = keys[i];
+                const auto key = keys[i].all;
 
                 if (keySet.contains(key)) {
                     return true;
@@ -69,7 +69,7 @@ namespace stormphrax::tb {
 
     std::pair<search::GameResult, bool> probeRoot(
         const Position& pos,
-        std::span<const u64> keys,
+        std::span<const Keys> keys,
         std::span<search::RootMove> rootMoves
     ) {
         const auto moveFromTb = [](auto tbMove) {
@@ -146,10 +146,10 @@ namespace stormphrax::tb {
             return {search::GameResult::kNone, dtzSucceeded};
         }
 
-        std::vector<u64> keyStack{};
+        std::vector<Keys> keyStack{};
         keyStack.reserve(keys.size() + 1);
         keyStack.assign(keys.begin(), keys.end());
-        keyStack.push_back(pos.key());
+        keyStack.push_back(pos.keys());
 
         // Correct any moves that immediately threefold
         for (u32 idx = 0; idx < tbRootMoves.size; ++idx) {

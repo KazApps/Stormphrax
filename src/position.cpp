@@ -546,14 +546,14 @@ namespace stormphrax {
     }
 
     // see comment in cuckoo.cpp
-    bool Position::hasUpcomingRepetition(i32 ply, std::span<const u64> keys) const {
+    bool Position::hasUpcomingRepetition(i32 ply, std::span<const Keys> keys) const {
         const auto end = std::min<i32>(m_halfmove, static_cast<i32>(keys.size()));
 
         if (end < 3) {
             return false;
         }
 
-        const auto prevKey = [&](i32 d) { return keys[keys.size() - d]; };
+        const auto prevKey = [&](i32 d) { return keys[keys.size() - d].all; };
 
         const auto occ = this->occ();
         const auto originalKey = m_keys.all;
@@ -600,7 +600,7 @@ namespace stormphrax {
         return false;
     }
 
-    bool Position::isDrawnByRepetition(i32 ply, std::span<const u64> keys) const {
+    bool Position::isDrawnByRepetition(i32 ply, std::span<const Keys> keys) const {
         const auto currKey = m_keys.all;
         const auto limit = std::max(0, static_cast<i32>(keys.size()) - m_halfmove - 2);
 
@@ -610,7 +610,7 @@ namespace stormphrax {
 
         for (auto i = static_cast<i32>(keys.size()) - 4; i >= limit; i -= 2, ply -= 2) {
             // require a threefold repetition before root
-            if (keys[i] == currKey && ++repetitions == 1 + (ply < 0)) {
+            if (keys[i].all == currKey && ++repetitions == 1 + (ply < 0)) {
                 return true;
             }
         }
@@ -618,7 +618,7 @@ namespace stormphrax {
         return false;
     }
 
-    bool Position::isDrawn(i32 ply, std::span<const u64> keys) const {
+    bool Position::isDrawn(i32 ply, std::span<const Keys> keys) const {
         if (m_halfmove >= 100) {
             if (!isCheck()) {
                 return true;

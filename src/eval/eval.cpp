@@ -32,7 +32,7 @@ namespace stormphrax::eval {
     [[nodiscard]] Score adjustEval(
         const Position& pos,
         const Optimism& optimism,
-        std::span<const u64> keyHistory,
+        std::span<const Keys> keyHistory,
         const CorrectionHistoryTable* corrhist,
         i32 eval,
         i32* corrDelta
@@ -67,9 +67,9 @@ namespace stormphrax::eval {
     }
 
     template Score adjustEval<
-        false>(const Position&, const Optimism&, std::span<const u64>, const CorrectionHistoryTable*, i32, i32*);
+        false>(const Position&, const Optimism&, std::span<const Keys>, const CorrectionHistoryTable*, i32, i32*);
     template Score adjustEval<
-        true>(const Position&, const Optimism&, std::span<const u64>, const CorrectionHistoryTable*, i32, i32*);
+        true>(const Position&, const Optimism&, std::span<const Keys>, const CorrectionHistoryTable*, i32, i32*);
 
     Score staticEval(const Position& pos, NnueState& nnueState, const Contempt& contempt) {
         const auto eval = nnueState.evaluate(pos, pos.stm());
@@ -80,7 +80,7 @@ namespace stormphrax::eval {
     Score adjustedStaticEval(
         const Position& pos,
         const Optimism& optimism,
-        std::span<const u64> keyHistory,
+        std::span<const Keys> keyHistory,
         NnueState& nnueState,
         const CorrectionHistoryTable* corrhist,
         const Contempt& contempt
@@ -92,7 +92,7 @@ namespace stormphrax::eval {
     template Score adjustedStaticEval<false>(
         const Position&,
         const Optimism&,
-        std::span<const u64>,
+        std::span<const Keys>,
         NnueState&,
         const CorrectionHistoryTable*,
         const Contempt&
@@ -100,7 +100,7 @@ namespace stormphrax::eval {
     template Score adjustedStaticEval<true>(
         const Position&,
         const Optimism&,
-        std::span<const u64>,
+        std::span<const Keys>,
         NnueState&,
         const CorrectionHistoryTable*,
         const Contempt&

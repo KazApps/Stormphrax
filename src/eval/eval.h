@@ -35,7 +35,7 @@ namespace stormphrax::eval {
     [[nodiscard]] Score adjustEval(
         const Position& pos,
         const Optimism& optimism,
-        std::span<const u64> keyHistory,
+        std::span<const Keys> keyHistory,
         const CorrectionHistoryTable* corrhist,
         i32 eval,
         i32* corrDelta = nullptr
@@ -47,7 +47,7 @@ namespace stormphrax::eval {
     [[nodiscard]] Score adjustedStaticEval(
         const Position& pos,
         const Optimism& optimism,
-        std::span<const u64> keyHistory,
+        std::span<const Keys> keyHistory,
         NnueState& nnueState,
         const CorrectionHistoryTable* corrhist,
         const Contempt& contempt = {}
