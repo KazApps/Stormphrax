@@ -23,6 +23,10 @@
 
 #include "tunable.h"
 
+#if !SP_HAS_AVX512
+    #error meow
+#endif
+
 namespace stormphrax {
     void CorrectionHistoryTable::clear() {
         std::memset(&m_tables, 0, sizeof(m_tables));
