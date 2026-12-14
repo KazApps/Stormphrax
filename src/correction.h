@@ -71,6 +71,6 @@ namespace stormphrax {
 
         std::array<SidedTables, Colors::kCount> m_tables{};
         std::array<Entry, kContEntries> m_cont{};
-        std::array<Entry, kContEntries> m_pawnCont{};
+        std::array<Entry, kContEntries> m_majorCont{};
     };
 } // namespace stormphrax
