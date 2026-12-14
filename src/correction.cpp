@@ -31,7 +31,7 @@ namespace stormphrax {
     void CorrectionHistoryTable::clear() {
         std::memset(&m_tables, 0, sizeof(m_tables));
         std::memset(&m_cont, 0, sizeof(m_cont));
-        std::memset(&m_pawnCont, 0, sizeof(m_pawnCont));
+        std::memset(&m_majorCont, 0, sizeof(m_majorCont));
     }
 
     void CorrectionHistoryTable::update(
@@ -51,10 +51,10 @@ namespace stormphrax {
             }
         };
 
-        const auto updatePawnCont = [&](const u64 offset) {
+        const auto updateMajorCont = [&](const u64 offset) {
             if (keyHistory.size() >= offset) {
-                if (const auto key = pos.pawnKey() ^ keyHistory[keyHistory.size() - offset].pawns) {
-                    m_pawnCont[key % kContEntries].update(bonus);
+                if (const auto key = pos.majorKey() ^ keyHistory[keyHistory.size() - offset].majors) {
+                    m_majorCont[key % kContEntries].update(bonus);
                 }
             }
         };
@@ -68,7 +68,7 @@ namespace stormphrax {
         updateCont(2);
         updateCont(4);
 
-        updatePawnCont(8);
+        updateMajorCont(2);
     }
 
     i32 CorrectionHistoryTable::correction(const Position& pos, std::span<const Keys> keyHistory) const {
@@ -84,10 +84,10 @@ namespace stormphrax {
             }
         };
 
-        const auto pawnContAdjustment = [&](const u64 offset, i32 weight) {
+        const auto majorContAdjustment = [&](const u64 offset, i32 weight) {
             if (keyHistory.size() >= offset) {
-                const auto key = pos.pawnKey() ^ keyHistory[keyHistory.size() - offset].pawns;
-                return key ? weight * m_pawnCont[key % kContEntries] : 0;
+                const auto key = pos.majorKey() ^ keyHistory[keyHistory.size() - offset].majors;
+                return key ? weight * m_majorCont[key % kContEntries] : 0;
             } else {
                 return 0;
             }
@@ -103,7 +103,7 @@ namespace stormphrax {
         correction += contAdjustment(1, contCorrhist1Weight());
         correction += contAdjustment(2, contCorrhist2Weight());
 
-        correction += pawnContAdjustment(8, pawnContCorrhist8Weight());
+        correction += majorContAdjustment(2, majorContCorrhist2Weight());
 
         return correction;
     }
