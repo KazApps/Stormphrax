@@ -27,6 +27,7 @@ namespace stormphrax {
     void CorrectionHistoryTable::clear() {
         std::memset(&m_tables, 0, sizeof(m_tables));
         std::memset(&m_cont, 0, sizeof(m_cont));
+        std::memset(&m_cont, 0, sizeof(m_pawnCont));
     }
 
     void CorrectionHistoryTable::update(
