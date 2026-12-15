@@ -50,7 +50,7 @@ namespace stormphrax {
         const auto updateMajorCont = [&](const u64 offset) {
             if (keyHistory.size() >= offset) {
                 if (const auto key = pos.majorKey() ^ keyHistory[keyHistory.size() - offset].majors) {
-                    m_majorCont[key % kContEntries].update(bonus);
+                    m_majorCont[key % kMajorContEntries].update(bonus);
                 }
             }
         };
@@ -83,7 +83,7 @@ namespace stormphrax {
         const auto majorContAdjustment = [&](const u64 offset, i32 weight) {
             if (keyHistory.size() >= offset) {
                 const auto key = pos.majorKey() ^ keyHistory[keyHistory.size() - offset].majors;
-                return key ? weight * m_majorCont[key % kContEntries] : 0;
+                return key ? weight * m_majorCont[key % kMajorContEntries] : 0;
             } else {
                 return 0;
             }

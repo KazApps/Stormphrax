@@ -44,6 +44,7 @@ namespace stormphrax {
     private:
         static constexpr usize kEntries = 16384;
         static constexpr usize kContEntries = 32768;
+        static constexpr usize kMajorContEntries = 8192;
 
         static constexpr i32 kLimit = 1024;
         static constexpr i32 kMaxBonus = kLimit / 4;
@@ -71,6 +72,6 @@ namespace stormphrax {
 
         std::array<SidedTables, Colors::kCount> m_tables{};
         std::array<Entry, kContEntries> m_cont{};
-        std::array<Entry, kContEntries> m_majorCont{};
+        std::array<Entry, kMajorContEntries> m_majorCont{};
     };
 } // namespace stormphrax
