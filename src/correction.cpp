@@ -23,10 +23,6 @@
 
 #include "tunable.h"
 
-#if !SP_HAS_AVX512
-    #error meow
-#endif
-
 namespace stormphrax {
     void CorrectionHistoryTable::clear() {
         std::memset(&m_tables, 0, sizeof(m_tables));
@@ -68,7 +64,7 @@ namespace stormphrax {
         updateCont(2);
         updateCont(4);
 
-        updateMajorCont(2);
+        updateMajorCont(3);
     }
 
     i32 CorrectionHistoryTable::correction(const Position& pos, std::span<const Keys> keyHistory) const {
@@ -103,7 +99,7 @@ namespace stormphrax {
         correction += contAdjustment(1, contCorrhist1Weight());
         correction += contAdjustment(2, contCorrhist2Weight());
 
-        correction += majorContAdjustment(2, majorContCorrhist2Weight());
+        correction += majorContAdjustment(3, majorContCorrhist3Weight());
 
         return correction;
     }
