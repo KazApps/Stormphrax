@@ -246,7 +246,8 @@ namespace stormphrax {
             const auto moving = m_pos.pieceOn(move.fromSq());
 
             score += m_history.getButterfly(m_pos.stm(), threats, move) * movepickButterflyWeight();
-            score += m_history.getPieceTo(threats, moving, move) * movepickPieceToWeight();
+            score +=
+                m_history.getPieceTo(m_pos.bbs().pawns(m_pos.stm()), threats, moving, move) * movepickPieceToWeight();
 
             score += getConthist(m_continuations, m_ply, moving, move, 1) * movepickCont1Weight();
             score += getConthist(m_continuations, m_ply, moving, move, 2) * movepickCont2Weight();

@@ -30,6 +30,7 @@ namespace stormphrax::search {
         stack[ply].captured = Pieces::kNone;
         stack[ply].quiet = true;
 
+        stack[ply].pawns = pos.bbs().pawns(pos.stm());
         stack[ply].threats = pos.threats();
 
         conthist[ply] = &history.contTable(Pieces::kWhitePawn, Squares::kA1);
@@ -53,6 +54,7 @@ namespace stormphrax::search {
         stack[ply].captured = pos.captureTarget(move);
         stack[ply].quiet = !pos.isNoisy(move);
 
+        stack[ply].pawns = pos.bbs().pawns(pos.stm());
         stack[ply].threats = pos.threats();
 
         conthist[ply] = &history.contTable(moving, move.toSq());

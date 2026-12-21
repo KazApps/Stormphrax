@@ -692,6 +692,7 @@ namespace stormphrax::search {
                     thread.history.updateQuietScore(
                         thread.conthist,
                         ply,
+                        pos.bbs().pawns(pos.stm()),
                         pos.threats(),
                         pos.pieceOn(ttEntry.move.fromSq()),
                         ttEntry.move,
@@ -807,7 +808,7 @@ namespace stormphrax::search {
                 const auto parentGain = -parent->staticEval - curr.staticEval;
                 const auto bonus =
                     std::clamp(parentGain * evalPolicyScale(), evalPolicyMin(), evalPolicyMax()) + evalPolicyOffset();
-                thread.history.updateMainHistory(parent->threats, parent->moving, parent->move, bonus);
+                thread.history.updateMainHistory(parent->pawns, parent->threats, parent->moving, parent->move, bonus);
             }
         }
 
@@ -1014,7 +1015,8 @@ namespace stormphrax::search {
                     i32 history = 0;
 
                     history += thread.history.getButterfly(pos.stm(), pos.threats(), move) * searchButterflyWeight();
-                    history += thread.history.getPieceTo(pos.threats(), moving, move) * searchPieceToWeight();
+                    history += thread.history.getPieceTo(pos.bbs().pawns(pos.stm()), pos.threats(), moving, move)
+                             * searchPieceToWeight();
 
                     history += getConthist(thread.conthist, ply, moving, move, 1) * searchCont1Weight();
                     history += getConthist(thread.conthist, ply, moving, move, 2) * searchCont2Weight();
@@ -1158,7 +1160,8 @@ namespace stormphrax::search {
                         i32 history = 0;
 
                         history += thread.history.getButterfly(pos.stm(), pos.threats(), move) * lmrButterflyWeight();
-                        history += thread.history.getPieceTo(pos.threats(), moving, move) * lmrPieceToWeight();
+                        history += thread.history.getPieceTo(pos.bbs().pawns(pos.stm()), pos.threats(), moving, move)
+                                 * lmrPieceToWeight();
 
                         history += getConthist(thread.conthist, ply, moving, move, 1) * lmrCont1Weight();
                         history += getConthist(thread.conthist, ply, moving, move, 2) * lmrCont2Weight();
@@ -1228,7 +1231,15 @@ namespace stormphrax::search {
                                                                     postLmrContBonusOffset(),
                                                                     maxPostLmrContBonus()
                                                                 );
-                            thread.history.updateConthist(thread.conthist, ply, pos.threats(), moving, move, bonus);
+                            thread.history.updateConthist(
+                                thread.conthist,
+                                ply,
+                                pos.bbs().pawns(pos.stm()),
+                                pos.threats(),
+                                moving,
+                                move,
+                                bonus
+                            );
                         }
                     }
                 }
@@ -1362,6 +1373,7 @@ namespace stormphrax::search {
                 thread.history.updateQuietScore(
                     thread.conthist,
                     ply,
+                    pos.bbs().pawns(pos.stm()),
                     pos.threats(),
                     pos.pieceOn(bestMove.fromSq()),
                     bestMove,
@@ -1375,6 +1387,7 @@ namespace stormphrax::search {
                     thread.history.updateQuietScore(
                         thread.conthist,
                         ply,
+                        pos.bbs().pawns(pos.stm()),
                         pos.threats(),
                         pos.pieceOn(prevQuiet.fromSq()),
                         prevQuiet,
@@ -1430,6 +1443,7 @@ namespace stormphrax::search {
                 const auto scaled = bonus * weight / 1024;
 
                 thread.history.updateMainHistory(
+                    parent->pawns,
                     parent->threats,
                     parent->moving,
                     parent->move,

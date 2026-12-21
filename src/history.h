@@ -123,10 +123,12 @@ namespace stormphrax {
 
             for (i32 piece = 0; piece < Pieces::kCount; ++piece) {
                 for (i32 to = 0; to < Squares::kCount; ++to) {
-                    for (i32 srcThreat = 0; srcThreat < 2; ++srcThreat) {
-                        for (i32 dstThreat = 0; dstThreat < 2; ++dstThreat) {
-                            auto& v = m_pieceTo[piece][to][srcThreat][dstThreat];
-                            v = v * pieceToAgeingWeight() / 1024;
+                    for (i32 pawnRel = 0; pawnRel < 3; ++pawnRel) {
+                        for (i32 srcThreat = 0; srcThreat < 2; ++srcThreat) {
+                            for (i32 dstThreat = 0; dstThreat < 2; ++dstThreat) {
+                                auto& v = m_pieceTo[piece][to][pawnRel][srcThreat][dstThreat];
+                                v = v * pieceToAgeingWeight() / 1024;
+                            }
                         }
                     }
                 }
@@ -141,16 +143,18 @@ namespace stormphrax {
             return m_continuation[moving.idx()][to.idx()];
         }
 
-        inline void updateMainHistory(Bitboard threats, Piece moving, Move move, HistoryScore bonus) {
+        inline void updateMainHistory(Bitboard pawns, Bitboard threats, Piece moving, Move move, HistoryScore bonus) {
             using namespace tunable;
             butterflyEntry(moving.color(), threats, move)
                 .update(bonus * butterflyUpdateWeight() / 1024, maxButterflyHistory());
-            pieceToEntry(threats, moving, move).update(bonus * pieceToUpdateWeight() / 1024, maxPieceToHistory());
+            pieceToEntry(pawns, threats, moving, move)
+                .update(bonus * pieceToUpdateWeight() / 1024, maxPieceToHistory());
         }
 
         inline void updateConthist(
             std::span<ContinuationSubtable*> continuations,
             i32 ply,
+            Bitboard pawns,
             Bitboard threats,
             Piece moving,
             Move move,
@@ -161,7 +165,7 @@ namespace stormphrax {
             i32 base = 0;
 
             base += getButterfly(moving.color(), threats, move) * contBaseButterflyWeight();
-            base += getPieceTo(threats, moving, move) * contBasePieceToWeight();
+            base += getPieceTo(pawns, threats, moving, move) * contBasePieceToWeight();
 
             base += getConthist(continuations, ply, moving, move, 1) * contBaseCont1Weight();
             base += getConthist(continuations, ply, moving, move, 2) * contBaseCont2Weight();
@@ -179,13 +183,14 @@ namespace stormphrax {
         inline void updateQuietScore(
             std::span<ContinuationSubtable*> continuations,
             i32 ply,
+            Bitboard pawns,
             Bitboard threats,
             Piece moving,
             Move move,
             HistoryScore bonus
         ) {
-            updateMainHistory(threats, moving, move, bonus);
-            updateConthist(continuations, ply, threats, moving, move, bonus);
+            updateMainHistory(pawns, threats, moving, move, bonus);
+            updateConthist(continuations, ply, pawns, threats, moving, move, bonus);
         }
 
         inline void updateNoisyScore(Move move, Piece captured, Bitboard threats, HistoryScore bonus) {
@@ -196,8 +201,8 @@ namespace stormphrax {
             return butterflyEntry(stm, threats, move);
         }
 
-        [[nodiscard]] inline i32 getPieceTo(Bitboard threats, Piece moving, Move move) const {
-            return pieceToEntry(threats, moving, move);
+        [[nodiscard]] inline i32 getPieceTo(Bitboard pawns, Bitboard threats, Piece moving, Move move) const {
+            return pieceToEntry(pawns, threats, moving, move);
         }
 
         [[nodiscard]] inline i32 getNoisy(Move move, Piece captured, Bitboard threats) const {
@@ -207,8 +212,8 @@ namespace stormphrax {
     private:
         // [stm][from][to][from attacked][to attacked]
         util::MultiArray<HistoryEntry, Colors::kCount, Squares::kCount, Squares::kCount, 2, 2> m_butterfly{};
-        // [piece][to]
-        util::MultiArray<HistoryEntry, Pieces::kCount, Squares::kCount, 2, 2> m_pieceTo{};
+        // [piece][to][pawn relative]
+        util::MultiArray<HistoryEntry, Pieces::kCount, Squares::kCount, 3, 2, 2> m_pieceTo{};
         // [prev piece][to][curr piece type][to]
         util::MultiArray<ContinuationSubtable, Pieces::kCount, Squares::kCount> m_continuation{};
 
@@ -240,12 +245,23 @@ namespace stormphrax {
                               [threats.hasSq(move.toSq())];
         }
 
-        [[nodiscard]] inline const HistoryEntry& pieceToEntry(Bitboard threats, Piece moving, Move move) const {
-            return m_pieceTo[moving.idx()][move.toSqIdx()][threats.hasSq(move.fromSq())][threats.hasSq(move.toSq())];
+        [[nodiscard]] inline const HistoryEntry& pieceToEntry(
+            Bitboard pawns,
+            Bitboard threats,
+            Piece moving,
+            Move move
+        ) const {
+            const auto to = move.toSq().bit();
+            const auto filePawns = pawns & boards::kFiles[move.toSq().file()] & ~move.fromSq().bit() & ~to;
+            return m_pieceTo[moving.idx()][move.toSqIdx()][filePawns ? (filePawns > to ? 2 : 1) : 0]
+                            [threats.hasSq(move.fromSq())][threats.hasSq(move.toSq())];
         }
 
-        [[nodiscard]] inline HistoryEntry& pieceToEntry(Bitboard threats, Piece moving, Move move) {
-            return m_pieceTo[moving.idx()][move.toSqIdx()][threats.hasSq(move.fromSq())][threats.hasSq(move.toSq())];
+        [[nodiscard]] inline HistoryEntry& pieceToEntry(Bitboard pawns, Bitboard threats, Piece moving, Move move) {
+            const auto to = move.toSq().bit();
+            const auto filePawns = pawns & boards::kFiles[move.toSq().file()] & ~move.fromSq().bit() & ~to;
+            return m_pieceTo[moving.idx()][move.toSqIdx()][filePawns ? (filePawns > to ? 2 : 1) : 0]
+                            [threats.hasSq(move.fromSq())][threats.hasSq(move.toSq())];
         }
 
         [[nodiscard]] inline const HistoryEntry& noisyEntry(Move move, Piece captured, bool defended) const {

@@ -95,6 +95,7 @@ namespace stormphrax::search {
         Move excluded{};
         i32 reduction{};
 
+        Bitboard pawns{};
         Bitboard threats{};
     };
 
