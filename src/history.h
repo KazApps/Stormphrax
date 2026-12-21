@@ -147,7 +147,7 @@ namespace stormphrax {
             butterflyEntry(moving.color(), threats, move)
                 .update(bonus * butterflyUpdateWeight() / 1024, maxButterflyHistory());
             pieceToEntry(threats, moving, move).update(bonus * pieceToUpdateWeight() / 1024, maxPieceToHistory());
-            kingRelativeEntry(threats, moving, oppKingSq, move).update(bonus, 16384);
+            kingRelativeEntry(threats, moving, oppKingSq, move).update(bonus * 768 / 1024, 16384);
         }
 
         inline void updateConthist(
